@@ -1,0 +1,51 @@
+name: Snapshot GitHub data
+
+# Writes data/<user>.json once a day so visitors get the full 365-day
+# calendar instantly, with no token and no API rate limits.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/snapshot.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    env:
+      # Optional: add a repo secret GITPULSE_TOKEN (classic PAT, read:user)
+      # to include private contributions. The built-in token covers public data.
+      GH_TOKEN: ${{ secrets.GITPULSE_TOKEN || github.token }}
+      # Optional: set a repo variable GITPULSE_USER to snapshot someone other
+      # than the repo owner.
+      PULSE_USER: ${{ vars.GITPULSE_USER || github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch contribution calendar, repos and recent events
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          QUERY='query($login:String!){user(login:$login){login name avatarUrl url followers{totalCount} repositories(first:100,ownerAffiliations:OWNER,isFork:false,orderBy:{field:STARGAZERS,direction:DESC}){totalCount nodes{name description url stargazerCount diskUsage pushedAt primaryLanguage{name color}}} contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}'
+          gh api graphql -f query="$QUERY" -f login="$PULSE_USER" > /tmp/gql.json
+          gh api "users/$PULSE_USER/events/public?per_page=100" > /tmp/events.json || echo '[]' > /tmp/events.json
+          FILE="data/$(echo "$PULSE_USER" | tr '[:upper:]' '[:lower:]').json"
+          jq -n --slurpfile g /tmp/gql.json --slurpfile e /tmp/events.json '{
+            generatedAt: (now | todate),
+            user: $g[0].data.user,
+            events: [ $e[0][] | { type, created_at, repo: .repo.name, size: (.payload.size // null) } ]
+          }' > "$FILE"
+          jq -e '.user.contributionsCollection' "$FILE" > /dev/null
+
+      - name: Commit snapshot
+        run: |
+          git config user.name "gitpulse-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "chore(data): refresh GitPulse snapshot"
+          git push

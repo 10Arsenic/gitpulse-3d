@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GitPulse 3D — your GitHub year as a neon city</title>
+  <meta name="description" content="An interactive 3D skyline built from a GitHub profile's real contribution history.">
+  <meta name="theme-color" content="#03040a">
+  <meta property="og:title" content="GitPulse 3D">
+  <meta property="og:description" content="A GitHub year, rendered as a living neon metropolis.">
+  <meta property="og:image" content="assets/preview.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2303040a'/%3E%3Crect x='6' y='16' width='5' height='10' fill='%2312d8ff'/%3E%3Crect x='13.5' y='6' width='5' height='20' fill='%23ff2bd0'/%3E%3Crect x='21' y='11' width='5' height='15' fill='%237b5cff'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] } } } };
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="font-sans text-slate-100 antialiased">
+
+  <!-- 3D viewport. In Story Mode this box becomes a centred 9:16 phone frame. -->
+  <div id="frame">
+    <div id="stage"></div>
+
+    <div id="story-hud" aria-hidden="true">
+      <div class="flex items-center gap-3">
+        <img id="story-avatar" alt="" class="h-11 w-11 rounded-full ring-2 ring-cyan-300/60">
+        <div class="leading-tight">
+          <div id="story-name" class="text-[15px] font-semibold"></div>
+          <div class="font-mono text-[10px] tracking-[0.3em] text-cyan-300/80">GITPULSE 3D</div>
+        </div>
+      </div>
+      <div class="story-bottom">
+        <div class="font-mono text-[10px] tracking-[0.35em] text-fuchsia-300/90">CURRENT STREAK</div>
+        <div class="flex items-end gap-2">
+          <span id="story-streak" class="neon-number text-[84px] font-bold leading-[0.9]">0</span>
+          <span class="pb-2 text-lg font-semibold text-slate-200">days</span>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2 text-[12px]">
+          <span class="pill"><b id="story-total">0</b>&nbsp;contributions this year</span>
+          <span class="pill" id="story-lang"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top bar -->
+  <header id="topbar" class="chrome pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-3 p-3 sm:p-5">
+    <div class="pointer-events-auto flex items-center gap-3">
+      <div class="glass flex items-center gap-3 rounded-2xl px-3 py-2">
+        <img id="avatar" alt="" class="h-9 w-9 rounded-full bg-slate-800 ring-1 ring-white/20">
+        <div class="leading-tight">
+          <div class="font-mono text-[9px] tracking-[0.35em] text-cyan-300/80">GITPULSE 3D</div>
+          <a id="user-name" target="_blank" rel="noopener" class="block max-w-[42vw] truncate text-sm font-semibold hover:text-cyan-200 sm:max-w-xs"></a>
+        </div>
+        <span id="source-badge" class="badge"></span>
+      </div>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-2">
+      <form id="search" class="glass flex items-center rounded-2xl pl-3 pr-1" autocomplete="off">
+        <span class="font-mono text-sm text-cyan-300/70">@</span>
+        <input id="search-input" name="user" aria-label="GitHub username" placeholder="github username" spellcheck="false" autocapitalize="off"
+               class="w-28 bg-transparent px-1.5 py-2.5 text-sm outline-none placeholder:text-slate-500 sm:w-40">
+        <button class="btn-primary" type="submit">Build</button>
+      </form>
+      <button id="btn-story" class="glass btn" title="Story Mode (S)">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/></svg>
+        <span class="hidden sm:inline">Story</span>
+      </button>
+      <button id="btn-menu" class="glass btn" title="More" aria-haspopup="true">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="menu" class="glass chrome fixed right-3 top-[68px] z-30 hidden w-56 rounded-2xl p-1.5 text-sm sm:right-5 sm:top-[76px]">
+    <button data-act="share" class="menu-item">Copy link to this world</button>
+    <button data-act="banner" class="menu-item">Save banner PNG (for README)</button>
+    <button data-act="replay" class="menu-item">Replay intro</button>
+    <button data-act="refresh" class="menu-item">Refresh data</button>
+    <button data-act="token" class="menu-item">GitHub token…</button>
+    <button data-act="demo" class="menu-item">Showcase demo</button>
+  </div>
+
+  <!-- Stats -->
+  <aside id="stats" class="chrome glass fixed bottom-3 left-3 right-3 z-10 rounded-2xl p-3 sm:bottom-5 sm:left-5 sm:right-auto sm:w-[340px] sm:p-4">
+    <div class="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3">
+      <div class="stat"><div class="stat-label">This year</div><div id="st-total" class="stat-value text-cyan-200">0</div></div>
+      <div class="stat"><div class="stat-label">Streak</div><div class="stat-value text-fuchsia-300"><span id="st-current">0</span><span class="stat-unit">d</span></div></div>
+      <div class="stat"><div class="stat-label">Longest</div><div class="stat-value"><span id="st-longest">0</span><span class="stat-unit">d</span></div></div>
+      <div class="stat"><div class="stat-label">Best day</div><div id="st-best" class="stat-value">0</div></div>
+    </div>
+    <div id="lang-bar" class="mt-3 flex h-1.5 overflow-hidden rounded-full bg-white/5"></div>
+    <div id="lang-legend" class="mt-2 hidden flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-300 sm:flex"></div>
+    <div id="note" class="mt-2 hidden text-[11px] leading-snug text-amber-200/90"></div>
+  </aside>
+
+  <div id="hint" class="chrome pointer-events-none fixed bottom-5 right-5 z-10 hidden font-mono text-[10px] tracking-widest text-slate-400/70 lg:block">
+    DRAG · ORBIT &nbsp; SCROLL · ZOOM &nbsp; HOVER · INSPECT
+  </div>
+
+  <!-- Hover card -->
+  <div id="card" class="glass pointer-events-none fixed z-40 w-60 rounded-2xl p-3.5 opacity-0"></div>
+
+  <!-- Story controls -->
+  <div id="story-controls" class="fixed inset-x-0 bottom-0 z-30 hidden items-center justify-center gap-2 p-3">
+    <button id="btn-snap" class="btn-primary !px-4 !py-2.5">Save PNG</button>
+    <button id="btn-rec" class="glass btn">Record 8s clip</button>
+    <button id="btn-exit" class="glass btn">Exit</button>
+  </div>
+
+  <!-- Loader -->
+  <div id="loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-[#03040a]">
+    <div class="loader-bars"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="font-mono text-[11px] tracking-[0.4em] text-cyan-300">GITPULSE 3D</div>
+    <div id="loader-text" class="text-sm text-slate-400">Booting the grid…</div>
+  </div>
+
+  <!-- Token dialog -->
+  <dialog id="token-dialog" class="glass w-[min(92vw,420px)] rounded-2xl p-5 text-slate-100 backdrop:bg-black/60">
+    <form method="dialog" id="token-form">
+      <h2 class="text-lg font-semibold">GitHub token <span class="text-slate-400">(optional)</span></h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-300">
+        A token unlocks the exact 365-day calendar from GitHub's GraphQL API and a 5,000 requests/hour limit.
+        A fine-grained or classic token with no scopes is enough for public data. It is stored only in this browser's
+        localStorage and sent only to api.github.com.
+      </p>
+      <input id="token-input" type="password" placeholder="github_pat_… or ghp_…" autocomplete="off" spellcheck="false"
+             class="mt-4 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 font-mono text-sm outline-none focus:border-cyan-300/60">
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" id="token-clear" class="glass btn">Remove</button>
+        <button value="cancel" class="glass btn">Cancel</button>
+        <button value="save" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="glass pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full px-4 py-2 text-sm opacity-0"></div>
+
+  <noscript><p style="padding:2rem;color:#fff">GitPulse 3D needs JavaScript and WebGL.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
