@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T08:12:01Z",
+  "generatedAt": "2026-12-04T13:47:39Z",
   "user": {
     "login": "10Arsenic",
     "name": "Aniruddha Gathe",
@@ -9,7 +9,7 @@
       "totalCount": 1
     },
     "repositories": {
-      "totalCount": 5,
+      "totalCount": 8,
       "nodes": [
         {
           "name": "iitm-score-planner",
@@ -24,12 +24,12 @@
           }
         },
         {
-          "name": "SQUAD-CHAT",
+          "name": "squad-room",
           "description": null,
-          "url": "https://github.com/10Arsenic/SQUAD-CHAT",
+          "url": "https://github.com/10Arsenic/squad-room",
           "stargazerCount": 1,
-          "diskUsage": 11,
-          "pushedAt": "2026-11-20T15:01:13Z",
+          "diskUsage": 52,
+          "pushedAt": "2026-12-03T08:38:31Z",
           "primaryLanguage": {
             "name": "Python",
             "color": "#3572A5"
@@ -48,12 +48,45 @@
           }
         },
         {
+          "name": "10Arsenic",
+          "description": "Profile README",
+          "url": "https://github.com/10Arsenic/10Arsenic",
+          "stargazerCount": 0,
+          "diskUsage": 0,
+          "pushedAt": "2026-12-03T08:41:33Z",
+          "primaryLanguage": null
+        },
+        {
+          "name": "keepsake-os",
+          "description": "Local-first FastAPI app that uses Claude to pull memories and insights out of exported chats",
+          "url": "https://github.com/10Arsenic/keepsake-os",
+          "stargazerCount": 0,
+          "diskUsage": 30,
+          "pushedAt": "2026-12-03T08:38:28Z",
+          "primaryLanguage": {
+            "name": "Python",
+            "color": "#3572A5"
+          }
+        },
+        {
+          "name": "behavior-alpha",
+          "description": "FastAPI + Claude 3-agent pipeline that audits the reasoning behind financial and business decisions",
+          "url": "https://github.com/10Arsenic/behavior-alpha",
+          "stargazerCount": 0,
+          "diskUsage": 52,
+          "pushedAt": "2026-12-03T08:38:24Z",
+          "primaryLanguage": {
+            "name": "JavaScript",
+            "color": "#f1e05a"
+          }
+        },
+        {
           "name": "gitpulse-3d",
           "description": "3D Three.js visualisation of GitHub activity",
           "url": "https://github.com/10Arsenic/gitpulse-3d",
           "stargazerCount": 0,
-          "diskUsage": 0,
-          "pushedAt": "2026-12-03T08:11:46Z",
+          "diskUsage": 30,
+          "pushedAt": "2026-12-03T08:12:02Z",
           "primaryLanguage": {
             "name": "JavaScript",
             "color": "#f1e05a"
@@ -64,7 +97,7 @@
           "description": "React + Vite product catalogue with search, filters and a cart",
           "url": "https://github.com/10Arsenic/shoplens",
           "stargazerCount": 0,
-          "diskUsage": 0,
+          "diskUsage": 29,
           "pushedAt": "2026-12-03T08:11:43Z",
           "primaryLanguage": {
             "name": "JavaScript",
@@ -75,7 +108,7 @@
     },
     "contributionsCollection": {
       "contributionCalendar": {
-        "totalContributions": 30,
+        "totalContributions": 37,
         "weeks": [
           {
             "contributionDays": [
@@ -1761,7 +1794,11 @@
               },
               {
                 "date": "2026-12-03",
-                "contributionCount": 4
+                "contributionCount": 11
+              },
+              {
+                "date": "2026-12-04",
+                "contributionCount": 0
               }
             ]
           }
@@ -1771,6 +1808,18 @@
   },
   "events": [
     {
+      "type": "CreateEvent",
+      "created_at": "2026-12-03T08:41:34Z",
+      "repo": "10Arsenic/10Arsenic",
+      "size": null
+    },
+    {
+      "type": "CreateEvent",
+      "created_at": "2026-12-03T08:11:47Z",
+      "repo": "10Arsenic/gitpulse-3d",
+      "size": null
+    },
+    {
       "type": "PushEvent",
       "created_at": "2026-11-20T14:49:44Z",
       "repo": "10Arsenic/iitm-score-planner",
@@ -1779,7 +1828,7 @@
     {
       "type": "PushEvent",
       "created_at": "2026-11-18T12:20:47Z",
-      "repo": "10Arsenic/SQUAD-CHAT",
+      "repo": "10Arsenic/squad-room",
       "size": null
     },
     {
@@ -1803,25 +1852,25 @@
     {
       "type": "WatchEvent",
       "created_at": "2026-11-18T12:21:44Z",
-      "repo": "10Arsenic/SQUAD-CHAT",
+      "repo": "10Arsenic/squad-room",
       "size": null
     },
     {
       "type": "PushEvent",
       "created_at": "2026-11-17T14:35:28Z",
-      "repo": "10Arsenic/SQUAD-CHAT",
+      "repo": "10Arsenic/squad-room",
       "size": null
     },
     {
       "type": "PushEvent",
       "created_at": "2026-11-16T16:02:44Z",
-      "repo": "10Arsenic/SQUAD-CHAT",
+      "repo": "10Arsenic/squad-room",
       "size": null
     },
     {
       "type": "PublicEvent",
       "created_at": "2026-11-15T18:21:10Z",
-      "repo": "10Arsenic/SQUAD-CHAT",
+      "repo": "10Arsenic/squad-room",
       "size": null
     },
     {
